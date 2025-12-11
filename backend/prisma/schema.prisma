@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Show {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  startTime   DateTime
+  venue       String?
+  totalRows   Int
+  seatsPerRow Int
+  priceCents  Int
+  seats       Seat[]
+  bookings    Booking[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Seat {
+  id            String     @id @default(uuid())
+  label         String
+  rowNumber     Int
+  seatNumber    Int
+  state         SeatState  @default(AVAILABLE)
+  holdExpiresAt DateTime?
+  showId        String
+  show          Show       @relation(fields: [showId], references: [id])
+  bookings      BookingSeat[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@unique([showId, label])
+  @@index([showId, state])
+}
+
+model Booking {
+  id         String         @id @default(uuid())
+  userName   String?
+  userEmail  String?
+  status     BookingStatus  @default(PENDING)
+  showId     String
+  show       Show           @relation(fields: [showId], references: [id])
+  expiresAt  DateTime?
+  totalCents Int?
+  paymentRef String?
+  seats      BookingSeat[]
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+}
+
+model BookingSeat {
+  bookingId String
+  seatId    String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  seat      Seat    @relation(fields: [seatId], references: [id])
+  assignedAt DateTime @default(now())
+
+  @@id([bookingId, seatId])
+}
+
+enum SeatState {
+  AVAILABLE
+  HELD
+  BOOKED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+

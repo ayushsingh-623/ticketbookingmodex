@@ -1,0 +1,12 @@
+{
+  "name": "ticket-booking-system",
+  "version": "1.0.0",
+  "description": "Ticket Booking System with Backend and Frontend",
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install"
+  },
+  "private": true
+}
+
