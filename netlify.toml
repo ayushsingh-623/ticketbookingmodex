@@ -1,0 +1,19 @@
+# Netlify configuration for frontend deployment
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/api/*"
+  # Use the `BACKEND_URL` environment variable (set this in Netlify site settings)
+  # Example: BACKEND_URL = "https://my-backend.onrender.com"
+  to = "${BACKEND_URL}/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
